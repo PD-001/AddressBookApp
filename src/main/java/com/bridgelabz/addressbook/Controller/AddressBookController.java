@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,9 +28,18 @@ public class AddressBookController {
 	}
  
 	@GetMapping("/getcontacts")
-	public ResponseEntity<List<Contact>> getAllContacts() {
-		List<Contact> contacts= addressBookService.getAllContacts();
+	public ResponseEntity<List<ContactDTO>> getAllContacts() {
+		List<ContactDTO> contacts= addressBookService.getAllContacts();
 		return new ResponseEntity<>(contacts, HttpStatus.OK);
+	}
+	
+	@PostMapping("updatecontact/{firstName}/{lastName}")
+	public ResponseEntity<ContactDTO> editContact(@PathVariable String firstName, @PathVariable String lastName, @RequestBody ContactDTO contactDTO){
+		Contact updateCon= addressBookService.editContact(firstName, lastName, contactDTO);
+		if (updateCon == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);			
+		}
+		return new ResponseEntity<>(contactDTO, HttpStatus.OK);
 	}
 	
 }
