@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,13 +34,24 @@ public class AddressBookController {
 		return new ResponseEntity<>(contacts, HttpStatus.OK);
 	}
 	
-	@PostMapping("updatecontact/{firstName}/{lastName}")
+	@PostMapping("/updatecontact/{firstName}/{lastName}")
 	public ResponseEntity<ContactDTO> editContact(@PathVariable String firstName, @PathVariable String lastName, @RequestBody ContactDTO contactDTO){
 		Contact updateCon= addressBookService.editContact(firstName, lastName, contactDTO);
 		if (updateCon == null) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);			
 		}
 		return new ResponseEntity<>(contactDTO, HttpStatus.OK);
+	}
+	
+	@DeleteMapping("/deletecontact/{firstName}/{lastName}")
+	public ResponseEntity<String> deleteContact(@PathVariable String firstName, @PathVariable String lastName){
+		boolean deleteCheck= addressBookService.deleteContact(firstName, lastName);
+		if(deleteCheck) {
+			return new ResponseEntity<>("Contact deleted.", HttpStatus.OK);
+		}
+		else {
+			return new ResponseEntity<>("Contact not found", HttpStatus.NOT_FOUND);
+		}
 	}
 	
 }
